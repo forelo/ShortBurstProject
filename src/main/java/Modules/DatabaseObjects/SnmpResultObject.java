@@ -1,8 +1,8 @@
 package Modules.DatabaseObjects;
 
 /* Info:
-*  https://docs.hibernate.org/orm/7.4/userguide/html_single/#mapping-types
-*/
+ *  https://docs.hibernate.org/orm/7.4/userguide/html_single/#mapping-types
+ */
 
 import jakarta.persistence.*;
 
@@ -16,13 +16,18 @@ public class SnmpResultObject {
     private Integer id;
 
     @Basic(optional = false)
-    private final String device;
+    private String device;
 
     @Basic(optional = false)
-    private final LocalDateTime date;
+    private LocalDateTime date;
 
     @Basic(optional = false)
-    private final String value;
+    private String value;
+
+    // Required by Hibernate to create objects
+    // Info: https://docs.hibernate.org/orm/7.4/userguide/html_single/#embeddable-instantiator
+    protected SnmpResultObject() {
+    }
 
     public SnmpResultObject(String device, LocalDateTime date, String value) {
         this.device = device;
