@@ -4,19 +4,25 @@ package Modules;
    https://agentpp.com/doc/snmp4j/org.snmp4j/org/snmp4j/package-summary.html#example-for-sending-a-synchronous-message-heading
 */
 
+import Config.ConfigLoader;
 import Objects.SnmpObject;
-import org.snmp4j.Snmp;
+import org.snmp4j.*;
+import org.snmp4j.event.ResponseEvent;
+import org.snmp4j.mp.SnmpConstants;
+import org.snmp4j.smi.*;
 import org.snmp4j.transport.DefaultUdpTransportMapping;
 
-import java.net.SocketException;
+import java.io.IOException;
 
 public class SnmpClass {
     private final Snmp snmp;
 
     public SnmpClass() {
         try {
-            this.snmp = new Snmp(new DefaultUdpTransportMapping());
-        } catch (SocketException e) {
+            TransportMapping<?> transport = new DefaultUdpTransportMapping();
+            this.snmp = new Snmp(transport);
+            transport.listen();
+        } catch (IOException e) {
             throw new RuntimeException(e);
         }
     }
@@ -25,13 +31,32 @@ public class SnmpClass {
      * SNMP call
      */
 
-    public void callSnmpHost(SnmpObject object) {
+    public Variable callSnmpHost(SnmpObject object) {
 
         // Create a PDU
+        PDU pdu = new PDU();
+        pdu.setType(PDU.GET);
+        pdu.add(new VariableBinding(new OID(object.getOid())));
 
-        // Set target
+        // Create address
+        UdpAddress address = new UdpAddress(object.getIp() + "/161");
+
+        // Create target
+        CommunityTarget<UdpAddress> target = new CommunityTarget<>();
+        target.setCommunity(new OctetString(ConfigLoader.getProperty("snmp.communityString")));
+        target.setVersion(SnmpConstants.version2c);
+        target.setAddress(address);
+        target.setTimeout(1000);
+        target.setRetries(1);
 
         // Sending SNMP call and wait for a response
+        try {
+            ResponseEvent<UdpAddress> response = snmp.send(pdu, target);
+            snmp.close();
 
+            return response.getResponse().getVariable(new OID(object.getOid()));
+        } catch (IOException e) {
+            throw new RuntimeException(e);
+        }
     }
 }
