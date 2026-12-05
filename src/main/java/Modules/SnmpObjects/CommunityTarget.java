@@ -3,18 +3,22 @@ package Modules.SnmpObjects;
 import Modules.Interfaces.SnmpTargetInterface;
 
 public class CommunityTarget implements SnmpTargetInterface {
+    private final String ip;
+    private final int version;
+
+    public CommunityTarget(String ip, int version) {
+        this.ip = ip;
+        this.version = version;
+    }
+
     @Override
     public String getIp() {
-        return "";
+        return ip;
     }
 
     @Override
-    public SnmpTargetInterface getCommunity() {
-        return null;
+    public int getVersion() {
+        return version;
     }
 
-    @Override
-    public String getOid() {
-        return "";
-    }
 }

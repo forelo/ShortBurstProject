@@ -8,7 +8,6 @@ import Config.ConfigLoader;
 import Objects.SnmpObject;
 import org.snmp4j.*;
 import org.snmp4j.event.ResponseEvent;
-import org.snmp4j.mp.SnmpConstants;
 import org.snmp4j.smi.*;
 import org.snmp4j.transport.DefaultUdpTransportMapping;
 
@@ -39,13 +38,20 @@ public class SnmpClass {
         pdu.add(new VariableBinding(new OID(object.getOid())));
 
         // Create address
-        UdpAddress address = new UdpAddress(object.getIp() + "/161");
+        UdpAddress address = new UdpAddress(object.getTarget().getIp() + "/161");
 
         // Create target
         CommunityTarget<UdpAddress> target = new CommunityTarget<>();
         target.setCommunity(new OctetString(ConfigLoader.getProperty("snmp.communityString")));
-        target.setVersion(SnmpConstants.version2c);
+        // Community and user target
+        target.setVersion(object.getTarget().getVersion());
         target.setAddress(address);
+        // User target
+        if (object.getTarget() instanceof Modules.SnmpObjects.UserTarget) {
+            target.setSecurityLevel(((Modules.SnmpObjects.UserTarget) object.getTarget()).getSecurityLevel());
+            target.setSecurityName(new OctetString(((Modules.SnmpObjects.UserTarget) object.getTarget()).getSecurityName()));
+        }
+        // Global target properties
         target.setTimeout(1000);
         target.setRetries(1);
 
