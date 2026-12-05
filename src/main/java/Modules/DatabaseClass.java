@@ -6,6 +6,10 @@ import jakarta.persistence.EntityManager;
 import jakarta.persistence.EntityManagerFactory;
 import jakarta.persistence.EntityTransaction;
 
+import java.time.LocalDateTime;
+import java.util.ArrayList;
+import java.util.List;
+
 public class DatabaseClass implements AutoCloseable {
     private final EntityManagerFactory emf;
 
@@ -37,6 +41,27 @@ public class DatabaseClass implements AutoCloseable {
         } finally {
             em.close();
         }
+    }
+
+    public List<SnmpResultObject> getRange(LocalDateTime from, LocalDateTime to) {
+        List<SnmpResultObject> list = new ArrayList<>();
+
+        EntityManager em = emf.createEntityManager();
+
+        // Create query and get list of objects back
+        list = em.createQuery(
+                        """
+                                SELECT s FROM snmp_result s
+                                WHERE s.date BETWEEN :from AND :to
+                                ORDER BY s.date
+                                """,
+                        SnmpResultObject.class
+                )
+                .setParameter("from", from)
+                .setParameter("to", to)
+                .getResultList();
+
+        return list;
     }
 
     @Override
