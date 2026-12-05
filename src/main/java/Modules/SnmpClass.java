@@ -60,6 +60,7 @@ public class SnmpClass {
             ResponseEvent<UdpAddress> response = snmp.send(pdu, target);
             snmp.close();
 
+            if (response.getResponse() == null) return null;
             return response.getResponse().getVariable(new OID(object.getOid()));
         } catch (IOException e) {
             throw new RuntimeException(e);
