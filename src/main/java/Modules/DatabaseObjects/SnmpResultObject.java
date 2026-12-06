@@ -22,6 +22,9 @@ public class SnmpResultObject {
     private LocalDateTime date;
 
     @Basic(optional = false)
+    private String oid;
+
+    @Basic(optional = false)
     private String value;
 
     // Required by Hibernate to create objects
@@ -29,9 +32,10 @@ public class SnmpResultObject {
     protected SnmpResultObject() {
     }
 
-    public SnmpResultObject(String device, LocalDateTime date, String value) {
+    public SnmpResultObject(String device, LocalDateTime date, String oid, String value) {
         this.device = device;
         this.date = date;
+        this.oid = oid;
         this.value = value;
     }
 
@@ -41,6 +45,10 @@ public class SnmpResultObject {
 
     public LocalDateTime getDate() {
         return date;
+    }
+
+    public String getOid() {
+        return oid;
     }
 
     public String getValue() {

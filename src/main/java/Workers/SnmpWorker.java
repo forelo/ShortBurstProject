@@ -71,6 +71,7 @@ public class SnmpWorker {
             SnmpResultObject result = new SnmpResultObject(
                     ConfigLoader.getProperty("snmp.deviceName"),
                     LocalDateTime.now(),
+                    object.getOid(),
                     snmpResult.toString()
             );
 
