@@ -6,6 +6,7 @@ import jakarta.persistence.EntityManager;
 import jakarta.persistence.EntityManagerFactory;
 import jakarta.persistence.EntityTransaction;
 
+import java.time.Duration;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
@@ -61,11 +62,55 @@ public class DatabaseClass implements AutoCloseable {
                 .setParameter("to", to)
                 .getResultList();
 
-        return list;
+        return calculateKBps(list);
     }
 
     @Override
     public void close() throws Exception {
         emf.close();
+    }
+
+    private List<SnmpResultObject> calculateKBps(List<SnmpResultObject> dataFromDatabase) {
+        // Result list
+        List<SnmpResultObject> result = new ArrayList<>();
+
+        // Get starting point, create new object > prevent overwriting
+        SnmpResultObject first = new SnmpResultObject(
+                dataFromDatabase.getFirst().getDevice(),
+                dataFromDatabase.getFirst().getDate(),
+                dataFromDatabase.getFirst().getOid(),
+                dataFromDatabase.getFirst().getValue()
+        );
+
+        for (SnmpResultObject object : dataFromDatabase) {
+            object.setValue(
+                    String.valueOf(rawValueToKbps(first, object))
+            );
+            result.add(object);
+        }
+
+        // Drop first because it's zero KBps
+        result.removeFirst();
+
+        return result;
+    }
+
+    /**
+     * ifHCInOctets to KBytes converter
+     * Based on two timestamps
+     *
+     * @param firstMeasure  {@link SnmpResultObject}
+     * @param secondMeasure {@link SnmpResultObject}
+     * @return double
+     */
+    private double rawValueToKbps(SnmpResultObject firstMeasure, SnmpResultObject secondMeasure) {
+        // Get value difference
+        long delta = Long.parseLong(secondMeasure.getValue()) - Long.parseLong(firstMeasure.getValue());
+
+        // Time period difference is fixed at 5 seconds for now
+        double seconds = Duration.between(firstMeasure.getDate(), secondMeasure.getDate()).toMillis() / 1000.0;
+
+        // Return KB/s
+        return (delta / 1024.0) / seconds;
     }
 }
