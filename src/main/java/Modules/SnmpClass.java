@@ -21,6 +21,16 @@ public class SnmpClass {
             TransportMapping<?> transport = new DefaultUdpTransportMapping();
             this.snmp = new Snmp(transport);
             transport.listen();
+
+            // Shutdown hook, keep the connection open while running
+            Runtime.getRuntime().addShutdownHook(new Thread(() -> {
+                try {
+                    snmp.close();
+                } catch (IOException e) {
+                    throw new RuntimeException(e);
+                }
+            }));
+
         } catch (IOException e) {
             throw new RuntimeException(e);
         }
@@ -58,7 +68,6 @@ public class SnmpClass {
         // Sending SNMP call and wait for a response
         try {
             ResponseEvent<UdpAddress> response = snmp.send(pdu, target);
-            snmp.close();
 
             if (response.getResponse() == null) return null;
             return response.getResponse().getVariable(new OID(object.getOid()));
