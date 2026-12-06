@@ -54,4 +54,12 @@ public class SnmpResultObject {
     public String getValue() {
         return value;
     }
+
+    /*
+     * SET
+     */
+
+    public void setValue(String val) {
+        this.value = val;
+    }
 }
