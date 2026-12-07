@@ -74,6 +74,11 @@ public class DatabaseClass implements AutoCloseable {
         // Result list
         List<SnmpResultObject> result = new ArrayList<>();
 
+        // return empty list when no data is found
+        if (dataFromDatabase.isEmpty())
+            return result;
+
+
         // Get starting point, create new object > prevent overwriting
         SnmpResultObject first = new SnmpResultObject(
                 dataFromDatabase.getFirst().getDevice(),
@@ -110,7 +115,7 @@ public class DatabaseClass implements AutoCloseable {
         // Time period difference is fixed at 5 seconds for now
         double seconds = Duration.between(firstMeasure.getDate(), secondMeasure.getDate()).toMillis() / 1000.0;
 
-        // Return KB/s
-        return (delta / 1024.0) / seconds;
+        // Return Kb/s
+        return delta * 8 / seconds / 1_000.0;
     }
 }
