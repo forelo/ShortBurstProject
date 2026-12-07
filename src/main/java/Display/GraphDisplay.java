@@ -67,6 +67,7 @@ public class GraphDisplay {
         chart.getStyler().setXAxisTicksVisible(false);
         chart.getStyler().setLegendPosition(Styler.LegendPosition.OutsideS);
         chart.getStyler().setPlotMargin(0);
-        chart.getStyler().setPlotContentSize(0.90);
+        chart.getStyler().setMarkerSize(3);
+        chart.getStyler().setPlotContentSize(0.95);
     }
 }

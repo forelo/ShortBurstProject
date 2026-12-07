@@ -12,7 +12,7 @@ import java.util.List;
 
 public class GraphDisplayRenderer extends Application {
     @Override
-    public void start(Stage primaryStage) throws Exception {
+    public void start(Stage primaryStage) {
         DatabaseClass database = new DatabaseClass();
         GraphSceneCreator scene = new GraphSceneCreator();
 
