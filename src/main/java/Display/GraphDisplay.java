@@ -43,7 +43,9 @@ public class GraphDisplay {
 
         // Map the map to Series
         for (var entry : chartValueMap.entrySet()) {
-            yList = entry.getValue().stream().map(Double::valueOf).toList();
+            yList = entry.getValue().stream().map(Double::valueOf)
+                    .filter(v -> !v.isInfinite() && !v.isNaN())
+                    .toList();
             xList = new ArrayList<>();
             for (int i = 0; i < yList.size(); i++)
                 xList.add((double) i);
