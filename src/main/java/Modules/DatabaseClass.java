@@ -10,6 +10,7 @@ import java.time.Duration;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.stream.Collectors;
 
 public class DatabaseClass implements AutoCloseable {
     private final EntityManagerFactory emf;
@@ -54,7 +55,7 @@ public class DatabaseClass implements AutoCloseable {
                         """
                                 SELECT s FROM snmp_result s
                                 WHERE s.date BETWEEN :from AND :to
-                                ORDER BY s.date
+                                ORDER BY s.oid, s.date
                                 """,
                         SnmpResultObject.class
                 )
@@ -78,24 +79,34 @@ public class DatabaseClass implements AutoCloseable {
         if (dataFromDatabase.isEmpty())
             return result;
 
+        // Filter records by oid and sort by date
+        dataFromDatabase.stream()
+                // Collect
+                .collect(Collectors.groupingBy(SnmpResultObject::getOid))
+                // Get only the objects, not the OID string
+                .values()
+                // Conversion
+                .forEach((objects) -> {
 
-        // Get starting point, create new object > prevent overwriting
-        SnmpResultObject first = new SnmpResultObject(
-                dataFromDatabase.getFirst().getDevice(),
-                dataFromDatabase.getFirst().getDate(),
-                dataFromDatabase.getFirst().getOid(),
-                dataFromDatabase.getFirst().getValue()
-        );
+                    // Get starting point, create new object > prevent overwriting
+                    SnmpResultObject first = new SnmpResultObject(
+                            objects.getFirst().getDevice(),
+                            objects.getFirst().getDate(),
+                            objects.getFirst().getOid(),
+                            objects.getFirst().getValue()
+                    );
 
-        for (SnmpResultObject object : dataFromDatabase) {
-            object.setValue(
-                    String.valueOf(rawValueToKbps(first, object))
-            );
-            result.add(object);
-        }
+                    // Convert to Kbps
+                    for (SnmpResultObject object : objects) {
+                        object.setValue(
+                                String.valueOf(rawValueToKbps(first, object))
+                        );
+                        result.add(object);
+                    }
 
-        // Drop first because it's zero KBps
-        result.removeFirst();
+                    // Drop first because it's zero KBps
+                    result.remove(first);
+                });
 
         return result;
     }
