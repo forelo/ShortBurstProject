@@ -1,5 +1,6 @@
 package Display;
 
+import Config.ConfigLoader;
 import Modules.DatabaseObjects.SnmpResultObject;
 import org.knowm.xchart.XYChart;
 import org.knowm.xchart.XYChartBuilder;
@@ -7,6 +8,7 @@ import org.knowm.xchart.XYSeries;
 import org.knowm.xchart.style.Styler;
 
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.stream.Collectors;
@@ -41,15 +43,23 @@ public class GraphDisplay {
         List<Double> yList;
         List<Double> xList;
 
+        // Title
+        HashMap<String, String> wanInfo = new HashMap<>();
+        wanInfo.put(ConfigLoader.getProperty("snmp.OID.WAN.IN"), "WAN IN");
+        wanInfo.put(ConfigLoader.getProperty("snmp.OID.WAN.OUT"), "WAN OUT");
+
         // Map the map to Series
         for (var entry : chartValueMap.entrySet()) {
+            // Y-axis
             yList = entry.getValue().stream().map(Double::valueOf)
                     .filter(v -> !v.isInfinite() && !v.isNaN())
                     .toList();
+            // X-axis
             xList = new ArrayList<>();
             for (int i = 0; i < yList.size(); i++)
                 xList.add((double) i);
-            chart.addSeries(entry.getKey(), xList, yList);
+            // Title and add X/Y-list to chart
+            chart.addSeries(wanInfo.get(entry.getKey()), xList, yList);
         }
 
         // Return chart
