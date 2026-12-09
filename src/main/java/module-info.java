@@ -11,7 +11,9 @@ module ShortBurstProject {
     exports Modules.DatabaseObjects;
     exports Objects;
     exports Workers;
+    exports Startup;
 
     opens Display to javafx.fxml;   // FXML needs reflection access to your controller
     opens Modules.DatabaseObjects;  // Needed for org.hibernate.cfg
+    opens Startup to javafx.fxml;
 }

@@ -41,9 +41,12 @@ public class SnmpWorker {
 
     private Runnable snmpRunner() {
         return () -> {
+            // Run SNMP
             for (SnmpObject object : snmpList) {
                 runSequence(object);
             }
+
+            // SNMP done for this run
         };
     }
 

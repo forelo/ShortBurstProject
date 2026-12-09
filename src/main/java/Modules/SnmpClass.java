@@ -53,14 +53,17 @@ public class SnmpClass {
         // Create target
         CommunityTarget<UdpAddress> target = new CommunityTarget<>();
         target.setCommunity(new OctetString(ConfigLoader.getProperty("snmp.communityString")));
+
         // Community and user target
         target.setVersion(object.getTarget().getVersion());
         target.setAddress(address);
+
         // User target
         if (object.getTarget() instanceof Modules.SnmpObjects.UserTarget) {
             target.setSecurityLevel(((Modules.SnmpObjects.UserTarget) object.getTarget()).getSecurityLevel());
             target.setSecurityName(new OctetString(((Modules.SnmpObjects.UserTarget) object.getTarget()).getSecurityName()));
         }
+
         // Global target properties
         target.setTimeout(1000);
         target.setRetries(1);

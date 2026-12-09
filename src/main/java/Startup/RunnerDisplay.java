@@ -1,6 +1,7 @@
-package Display;
+package Startup;
 
 import Config.ConfigLoader;
+import Display.GraphSceneCreator;
 import Modules.DatabaseClass;
 import Modules.DatabaseObjects.SnmpResultObject;
 import Modules.SnmpObjects.CommunityTarget;
@@ -17,7 +18,7 @@ import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Objects;
 
-public class GraphDisplayRenderer extends Application {
+public class RunnerDisplay extends Application {
     @Override
     public void start(Stage primaryStage) {
         // Config parameter check
@@ -27,6 +28,14 @@ public class GraphDisplayRenderer extends Application {
             return;
         }
 
+        // Background worker
+        Thread.startVirtualThread(this::startBackgroundWorker);
+
+        // Display
+        updateStage(primaryStage).show();
+    }
+
+    private Stage updateStage(Stage primaryStage) {
         DatabaseClass database = new DatabaseClass();
         GraphSceneCreator scene = new GraphSceneCreator();
 
@@ -45,11 +54,7 @@ public class GraphDisplayRenderer extends Application {
                 )
         );
 
-        // Background worker
-        Thread.startVirtualThread(this::startBackgroundWorker);
-
-        // Display
-        primaryStage.show();
+        return primaryStage;
     }
 
     private boolean checkConfig() {
