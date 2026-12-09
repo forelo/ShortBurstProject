@@ -2,6 +2,7 @@ package Startup;
 
 import Config.ConfigLoader;
 import Display.GraphSceneCreator;
+import Display.StageUpdater;
 import Modules.DatabaseClass;
 import Modules.DatabaseObjects.SnmpResultObject;
 import Modules.SnmpObjects.CommunityTarget;
@@ -19,8 +20,13 @@ import java.util.List;
 import java.util.Objects;
 
 public class RunnerDisplay extends Application {
+    Stage currentStage;
+
     @Override
     public void start(Stage primaryStage) {
+        // Set stage
+        currentStage = primaryStage;
+
         // Config parameter check
         if (!checkConfig()) {
             System.out.println("Configuration chack failed ...");
@@ -31,30 +37,8 @@ public class RunnerDisplay extends Application {
         // Background worker
         Thread.startVirtualThread(this::startBackgroundWorker);
 
-        // Display
-        updateStage(primaryStage).show();
-    }
-
-    private Stage updateStage(Stage primaryStage) {
-        DatabaseClass database = new DatabaseClass();
-        GraphSceneCreator scene = new GraphSceneCreator();
-
-        // Get data from database
-        List<SnmpResultObject> objectList = database.getRange(
-                LocalDateTime.now().minusDays(1),
-                LocalDateTime.now()
-        );
-
-        // Create scene
-        primaryStage.initStyle(StageStyle.DECORATED);
-        primaryStage.setTitle("Bandwidth monitor");
-        primaryStage.setScene(
-                new Scene(
-                        scene.generateStage(objectList)
-                )
-        );
-
-        return primaryStage;
+        // Set / update graph and display
+        StageUpdater.update(currentStage).show();
     }
 
     private boolean checkConfig() {
@@ -87,7 +71,7 @@ public class RunnerDisplay extends Application {
                 ConfigLoader.getProperty("snmp.OID.WAN.OUT")
         );
 
-        SnmpWorker worker = new SnmpWorker();
+        SnmpWorker worker = new SnmpWorker(currentStage);
 
         worker.addSnmpObject(snmpWAN_IN);
         worker.addSnmpObject(snmpWAN_OUT);

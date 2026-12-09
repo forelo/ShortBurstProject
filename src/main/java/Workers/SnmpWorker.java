@@ -1,10 +1,13 @@
 package Workers;
 
 import Config.ConfigLoader;
+import Display.StageUpdater;
 import Modules.DatabaseClass;
 import Modules.DatabaseObjects.SnmpResultObject;
 import Modules.SnmpClass;
 import Objects.SnmpObject;
+import javafx.application.Platform;
+import javafx.stage.Stage;
 import org.snmp4j.smi.Variable;
 
 import java.time.LocalDateTime;
@@ -17,6 +20,10 @@ import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicBoolean;
 
 public class SnmpWorker {
+    // Stage (for update)
+    Stage primaryStage;
+
+    // Variables
     private final List<SnmpObject> snmpList = new ArrayList<>();
     private final SnmpClass snmpClass;
     private final DatabaseClass database;
@@ -30,9 +37,12 @@ public class SnmpWorker {
     private final AtomicBoolean started = new AtomicBoolean(false);
 
     // Constructor
-    public SnmpWorker() {
+    public SnmpWorker(Stage primaryStage) {
         snmpClass = new SnmpClass();
         database = new DatabaseClass();
+
+        // Set stage
+        this.primaryStage = primaryStage;
     }
 
     /*
@@ -45,8 +55,13 @@ public class SnmpWorker {
             for (SnmpObject object : snmpList) {
                 runSequence(object);
             }
-
             // SNMP done for this run
+
+            // Update image
+            Platform.runLater(() -> {
+                // Update Graph after every cycle
+                primaryStage.setScene(StageUpdater.updateScene());
+            });
         };
     }
 
