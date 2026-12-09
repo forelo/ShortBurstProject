@@ -23,8 +23,9 @@ public class DatabaseClass implements AutoCloseable {
     }
 
     public void save(SnmpResultObject result) {
-        // Create entity manager
+        // Create entity manager / Session object
         EntityManager em = emf.createEntityManager();
+
         // Create entity transaction
         EntityTransaction transaction = em.getTransaction();
 
@@ -46,17 +47,20 @@ public class DatabaseClass implements AutoCloseable {
     }
 
     public List<SnmpResultObject> getRange(LocalDateTime from, LocalDateTime to) {
-        List<SnmpResultObject> list = new ArrayList<>();
+        List<SnmpResultObject> list;
 
+        // Session object
         EntityManager em = emf.createEntityManager();
 
         // Create query and get list of objects back
         list = em.createQuery(
+                        // Typed query
                         """
                                 SELECT s FROM snmp_result s
                                 WHERE s.date BETWEEN :from AND :to
                                 ORDER BY s.oid, s.date
                                 """,
+                        // Object
                         SnmpResultObject.class
                 )
                 .setParameter("from", from)
