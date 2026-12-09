@@ -10,6 +10,7 @@ import java.time.LocalDateTime;
 import java.util.List;
 
 public class StageUpdater {
+    private static final DatabaseClass database = new DatabaseClass();
 
     private StageUpdater() {
     }
@@ -27,7 +28,6 @@ public class StageUpdater {
 
     public static Scene updateScene() {
         GraphSceneCreator scene = new GraphSceneCreator();
-        DatabaseClass database = new DatabaseClass();
 
         // Get data from database
         List<SnmpResultObject> objectList = database.getRange(
