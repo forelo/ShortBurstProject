@@ -59,14 +59,16 @@ public class DatabaseClass implements AutoCloseable {
                         """
                                 SELECT s FROM snmp_result s
                                 WHERE s.date BETWEEN :from AND :to
-                                ORDER BY s.oid, s.date
+                                ORDER BY s.date DESC
+                                LIMIT 250
                                 """,
                         // Object
                         SnmpResultObject.class
                 )
                 .setParameter("from", from)
                 .setParameter("to", to)
-                .getResultList();
+                .getResultList()
+                .reversed();
 
         return calculateKBps(list);
     }
@@ -86,7 +88,7 @@ public class DatabaseClass implements AutoCloseable {
 
         // Filter records by oid and sort by date
         dataFromDatabase.stream()
-                // Collect
+                // Collect by oid
                 .collect(Collectors.groupingBy(SnmpResultObject::getOid))
                 // Get only the objects, not the OID string
                 .values()
