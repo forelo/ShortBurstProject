@@ -1,22 +1,15 @@
 package Startup;
 
 import Config.ConfigLoader;
-import Display.GraphSceneCreator;
 import Display.StageUpdater;
-import Modules.DatabaseClass;
-import Modules.DatabaseObjects.SnmpResultObject;
 import Modules.SnmpObjects.CommunityTarget;
 import Workers.SnmpWorker;
 import Objects.SnmpObject;
 import javafx.application.Application;
 import javafx.application.Platform;
-import javafx.scene.Scene;
 import javafx.stage.Stage;
-import javafx.stage.StageStyle;
 import org.snmp4j.mp.SnmpConstants;
 
-import java.time.LocalDateTime;
-import java.util.List;
 import java.util.Objects;
 
 public class RunnerDisplay extends Application {

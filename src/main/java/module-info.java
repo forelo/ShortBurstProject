@@ -8,6 +8,7 @@ module ShortBurstProject {
     requires javafx.swing;
 
     exports Display;
+    exports Modules.Interfaces;
     exports Modules.DatabaseObjects;
     exports Objects;
     exports Workers;
