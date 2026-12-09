@@ -6,6 +6,7 @@ import jakarta.persistence.EntityManager;
 import jakarta.persistence.EntityManagerFactory;
 import jakarta.persistence.EntityTransaction;
 
+import java.math.BigDecimal;
 import java.time.Duration;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
@@ -92,24 +93,20 @@ public class DatabaseClass implements AutoCloseable {
                 // Conversion
                 .forEach((objects) -> {
 
-                    // Get starting point, create new object > prevent overwriting
-                    SnmpResultObject first = new SnmpResultObject(
-                            objects.getFirst().getDevice(),
-                            objects.getFirst().getDate(),
-                            objects.getFirst().getOid(),
-                            objects.getFirst().getValue()
-                    );
-
                     // Convert to Kbps
-                    for (SnmpResultObject object : objects) {
-                        object.setValue(
-                                String.valueOf(rawValueToKbps(first, object))
+                    for (int j = 1; j < objects.size(); j++) {
+                        SnmpResultObject current = objects.get(j);
+                        SnmpResultObject previous = objects.get(j - 1);
+                        SnmpResultObject newObject = new SnmpResultObject(
+                                current.getDevice(),
+                                current.getDate(),
+                                current.getOid(),
+                                // kbps
+                                String.valueOf(rawValueToKbps(previous, current))
                         );
-                        result.add(object);
-                    }
 
-                    // Drop first because it's zero KBps
-                    result.remove(first);
+                        result.add(newObject);
+                    }
                 });
 
         return result;
@@ -124,16 +121,21 @@ public class DatabaseClass implements AutoCloseable {
      * @return double
      */
     private double rawValueToKbps(SnmpResultObject firstMeasure, SnmpResultObject secondMeasure) {
-        // Get value difference
-        long delta = Long.parseLong(secondMeasure.getValue()) - Long.parseLong(firstMeasure.getValue());
-
-        // Time period difference is fixed at 5 seconds for now
+        // Time period difference
         double seconds = Duration.between(firstMeasure.getDate(), secondMeasure.getDate()).toMillis() / 1000.0;
 
         // Return Kb/s
-        return delta * 8 / seconds / 1_000.0;
+        //return delta * 8 / seconds / 1_000.0;
 
-        //return octetsPerSecond(Long.parseLong(secondMeasure.getValue()), Long.parseLong(firstMeasure.getValue()), seconds);
+        double octets = octetsPerSecond(
+                new BigDecimal(firstMeasure.getValue()).longValue(),
+                new BigDecimal(secondMeasure.getValue()).longValue(),
+                seconds
+        );
+
+        // Octets per second = Bytes per second
+        // kbps = (octets/sec x 8) / 1000
+        return (octets * 8) / 1_000.0;
     }
 
     private double octetsPerSecond(long prevOctets, long currOctets, double elapsedSeconds) {
@@ -153,7 +155,8 @@ public class DatabaseClass implements AutoCloseable {
      */
     private double octetsPerSecond(long prevOctets, long currOctets, double elapsedSeconds, Integer bits) {
         if (elapsedSeconds <= 0) {
-            throw new IllegalArgumentException("elapsed_seconds must be greater than 0");
+            return 0;
+            //throw new IllegalArgumentException("elapsed_seconds must be greater than 0");
         }
 
         long delta;
