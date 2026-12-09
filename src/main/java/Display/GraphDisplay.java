@@ -58,6 +58,11 @@ public class GraphDisplay {
             xList = new ArrayList<>();
             for (int i = 0; i < yList.size(); i++)
                 xList.add((double) i);
+
+            // Skip when data is null / table empty
+            if (yList.isEmpty())
+                continue;
+
             // Title and add X/Y-list to chart
             chart.addSeries(wanInfo.get(entry.getKey()), xList, yList);
         }
