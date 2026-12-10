@@ -70,3 +70,7 @@ Manual:
 
 Maven link:
 * https://central.sonatype.com/artifact/org.hibernate.orm/hibernate-platform/7.4.17.Final
+
+## Development
+
+Developed by Michaël Hosdez
